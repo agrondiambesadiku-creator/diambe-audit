@@ -1,0 +1,38 @@
+﻿/* ---- NAV ---- */
+header .nav a { font-weight:600; color:#1b2340; }
+header .nav a.active { color:#2a52f5 }
+
+/* ---- Tituj & chips ---- */
+h1,h2,h3 { color:#101828; letter-spacing:.2px }
+.badge,.chip{display:inline-block; background:#f5f7ff; border:1px solid #e4e8ff; color:#2a52f5; font-weight:700; border-radius:999px; padding:.25rem .6rem; font-size:.8rem}
+
+/* ---- Kartat & fushat ---- */
+.card-soft{ background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:14px; box-shadow:0 6px 22px rgba(16,32,96,.06) }
+.field-card{ background:#fbfbfe; border:1px solid #eef0f6; border-radius:12px; padding:12px }
+.field-card legend{ font-weight:800; color:#273055 }
+.grid{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px }
+.grid.grid-2{ grid-template-columns:1fr 1fr }
+.grid.grid-1{ grid-template-columns:1fr }
+label{ font-size:.92rem; font-weight:700; color:#1b2340; display:flex; flex-direction:column; gap:6px }
+input,select,textarea{ border:1px solid #d0d7de; border-radius:10px; padding:.55rem .7rem; font-size:.95rem; transition:.12s }
+input:focus,select:focus,textarea:focus{ outline:none; border-color:#3a63ff; box-shadow:0 0 0 3px rgba(58,99,255,.15) }
+textarea{ min-height:70px }
+
+/* ---- Butona ---- */
+.btn{ background:#2a52f5; color:#fff; border:none; border-radius:10px; padding:.65rem 1rem; font-weight:800; cursor:pointer }
+.btn:hover{ background:#2348e8 }
+.btn-outline{ background:#fff; color:#2a52f5; border:1.5px solid #dfe5ff }
+.btn-outline:hover{ background:#f1f4ff }
+
+/* ---- Builder ---- */
+.builder-row{ padding:12px; border:1px dashed #e2e8f0; border-radius:12px; margin-bottom:10px; background:#fff }
+
+/* ---- Seksionet në formular me status ---- */
+.category{ border-radius:12px; border:1px solid #e5e7eb; padding:10px; margin-bottom:12px; transition:.2s }
+.category.status-bad{ background:#fff5f5; border-color:#fecaca }
+.category.status-avg{ background:#fff7ed; border-color:#fed7aa }
+.category.status-good{ background:#f0fdf4; border-color:#bbf7d0 }
+.cat-head{ display:flex; align-items:center; gap:8px; font-weight:900; color:#b91c1c }
+.category.status-good .cat-head{ color:#166534 }
+.category.status-avg .cat-head{ color:#9a3412 }
+.status-pill{ margin-left:auto; font-weight:900 }

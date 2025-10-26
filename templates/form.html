@@ -1,0 +1,135 @@
+﻿{% extends "layout.html" %}
+{% block content %}
+<h3>Audit — Formulari</h3>
+
+<div class="card-soft" style="margin-bottom:14px">
+  <div class="grid">
+    <label>Data <input id="rep_date" name="rep_date" readonly></label>
+    <label>Ora e fillimit <input id="rep_start" name="rep_start" readonly></label>
+    <label>Ora e dërgimit <input id="rep_end" name="rep_end" readonly></label>
+  </div>
+  <div class="grid">
+    <label>Emri i Marketit <input name="market_name" required></label>
+    <label>Menaxheri i marketit <input name="manager_name" required></label>
+    <label>Auditori (MR) <input name="auditor_name" required></label>
+  </div>
+</div>
+
+<form method="post" action="{{ url_for('submit', survey_id=survey.id) }}" enctype="multipart/form-data">
+  <input type="hidden" name="started_at" id="started_at">
+  <input type="hidden" name="finished_at" id="finished_at">
+  <input type="hidden" name="signature_data" id="signature_data">
+
+  {% for cat in survey.categories %}
+  <article class="category card-soft" data-cat-id="{{ cat.id }}">
+    <header class="cat-head">
+      <span class="badge">SEKSION</span><b>{{ loop.index }}. {{ cat.name }}</b>
+      <span class="status-pill"></span>
+    </header>
+
+    {% for q in cat.questions %}
+    <details>
+      <summary><b>{{ q.text }}</b> <small>(Pesha: {{ '%.2f'|format(q.weight or 0) }})</small></summary>
+      <fieldset class="field-card">
+        {% if q.qtype == "SCALE4" %}
+          <label><input type="radio" name="q_{{ q.id }}" value="0" required> Shumë mirë</label>
+          <label><input type="radio" name="q_{{ q.id }}" value="1"> Mirë</label>
+          <label><input type="radio" name="q_{{ q.id }}" value="2"> Mesatar</label>
+          <label><input type="radio" name="q_{{ q.id }}" value="3"> Keq</label>
+        {% elif q.qtype == "YES_NO_PROC" %}
+          <label><input type="radio" name="q_{{ q.id }}" value="yes" required> Po</label>
+          <label><input type="radio" name="q_{{ q.id }}" value="proc"> Në proces</label>
+          <label><input type="radio" name="q_{{ q.id }}" value="no"> Jo</label>
+        {% elif q.qtype == "NUMERIC_PENALTY" %}
+          <input type="number" min="0" step="1" name="q_{{ q.id }}" placeholder="Numri" required />
+        {% endif %}
+      </fieldset>
+
+      <div class="grid grid-2">
+        <label>Foto (deri 5) <input type="file" name="qimg_{{ q.id }}" accept="image/*" multiple></label>
+        <label>Video (1) <input type="file" name="qvid_{{ q.id }}" accept="video/*"></label>
+      </div>
+      <label>Koment i auditorit <textarea name="c_{{ q.id }}" rows="2"></textarea></label>
+      <label>Përgjigja e menaxherit (ops.) <textarea name="mr_{{ q.id }}" rows="2"></textarea></label>
+    </details>
+    {% endfor %}
+  </article>
+  {% endfor %}
+
+  <div class="card-soft" style="margin-top:12px">
+    <h4 style="margin:0 0 10px 0">Nënshkrim elektronik</h4>
+    <div style="border:1px solid #e5e7eb; border-radius:12px; padding:8px; background:#fff">
+      <canvas id="sigpad" width="640" height="160" style="width:100%;height:160px;touch-action:none;display:block;"></canvas>
+      <div style="display:flex; gap:8px; margin-top:8px">
+        <button type="button" class="btn-outline" id="sig_clear">Pastro nënshkrimin</button>
+      </div>
+      <small class="muted">Nënshkrimi ruhet si PNG dhe futet në PDF.</small>
+    </div>
+  </div>
+
+  <div class="card-soft" style="margin-top:12px">
+    <h4 style="margin:0 0 10px 0">Dërgimi me email</h4>
+    <div class="grid grid-2">
+      <label>Adresa email (ndarë me presje , )
+        <input name="email_to" placeholder="p.sh. menaxheri@firma.com, zvm@firma.com">
+      </label>
+      <label>Subjekti i email-it
+        <input name="email_subject" value="Raporti i auditimit">
+      </label>
+    </div>
+    <label>Mesazhi i email-it
+      <textarea name="email_body" rows="3" placeholder="Përshëndetje, bashkangjitur gjeni raportin PDF."></textarea>
+    </label>
+    <label style="display:flex;align-items:center;gap:8px">
+      <input type="checkbox" name="send_email" value="1"> Dërgo raportin si PDF me email
+    </label>
+  </div>
+
+  <div style="margin-top:14px; display:flex; gap:10px">
+    <button type="submit" class="btn">Finalizo raportin</button>
+  </div>
+</form>
+
+<script>
+(function(){
+  // Data/orët
+  function pad(n){return n<10?'0'+n:n}
+  function fmt(d){const yyyy=d.getFullYear(),mm=pad(d.getMonth()+1),dd=pad(d.getDate());
+                  const hh=pad(d.getHours()),mi=pad(d.getMinutes());return {date:`${yyyy}-${mm}-${dd}`, time:`${hh}:${mi}`};}
+  const start=new Date(), f=fmt(start);
+  document.getElementById('rep_date').value=f.date;
+  document.getElementById('rep_start').value=f.time;
+  document.getElementById('started_at').value=start.toISOString().slice(0,19);
+
+  const form=document.querySelector('form');
+  form.addEventListener('submit', function(){
+    const end=new Date(), f2=fmt(end);
+    document.getElementById('rep_end').value=f2.time;
+    document.getElementById('finished_at').value=end.toISOString().slice(0,19);
+
+    // Nxirr nënshkrimin nga canvas -> base64
+    const c=document.getElementById('sigpad');
+    document.getElementById('signature_data').value = c.toDataURL('image/png');
+  });
+
+  // SigPad minimal pa libra
+  const canvas=document.getElementById('sigpad'); const ctx=canvas.getContext('2d');
+  let drawing=false, prev=null;
+  function pos(e){
+    const r=canvas.getBoundingClientRect();
+    const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+    const y=(e.touches?e.touches[0].clientY:e.clientY)-r.top;
+    return {x:x*(canvas.width/r.width), y:y*(canvas.height/r.height)};
+  }
+  function start(e){ drawing=true; prev=pos(e); e.preventDefault(); }
+  function move(e){ if(!drawing) return; const p=pos(e);
+    ctx.lineWidth=2; ctx.lineCap='round'; ctx.strokeStyle='#111';
+    ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(p.x,p.y); ctx.stroke(); prev=p; e.preventDefault(); }
+  function end(){ drawing=false; prev=null; }
+  canvas.addEventListener('mousedown',start); canvas.addEventListener('mousemove',move); window.addEventListener('mouseup',end);
+  canvas.addEventListener('touchstart',start,{passive:false}); canvas.addEventListener('touchmove',move,{passive:false}); canvas.addEventListener('touchend',end);
+  document.getElementById('sig_clear').onclick=function(){ ctx.clearRect(0,0,canvas.width,canvas.height); };
+
+})();
+</script>
+{% endblock %}

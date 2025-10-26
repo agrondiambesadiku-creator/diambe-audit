@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+{% block content %}
+<h3>Raportet</h3>
+<p class="muted">Lista e raporteve të dorëzuara. Mund të kërkosh sipas marketit/auditorit ose të filtrosh sipas datës.</p>
+
+<form method="get" class="card-soft" style="margin:.5rem 0; display:grid; grid-template-columns: 2fr 1fr 1fr auto; gap:.5rem; align-items:end;">
+  <label>Kërko (market / auditor / menaxher)
+    <input name="q" value="{{ q or '' }}" placeholder="p.sh. D-28 ose Agron"/>
+  </label>
+  <label>Prej datës
+    <input type="date" name="from" value="{{ dfrom or '' }}"/>
+  </label>
+  <label>Deri më
+    <input type="date" name="to" value="{{ dto or '' }}"/>
+  </label>
+  <div>
+    <button type="submit">Kërko</button>
+    <a class="secondary" href="{{ url_for('reports') }}">Pastro</a>
+  </div>
+</form>
+
+<p><a class="secondary" href="{{ url_for('export_csv', survey_id=survey.id) }}">⤓ Eksporto CSV</a></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Market</th>
+      <th>Auditor</th>
+      <th>Koha</th>
+      <th>Kohëzgjatja</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in items %}
+    <tr>
+      <td>{{ r.id }}</td>
+      <td>{{ r.market_name }}</td>
+      <td>{{ r.auditor_name }}</td>
+      <td>{{ r.finished_at|dt }}</td>
+      <td>{{ r.started_at|duration(r.finished_at) }}</td>
+      <td><a href="{{ url_for('report_detail', rid=r.id) }}">Shiko</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="muted">Nuk ka raporte ende.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

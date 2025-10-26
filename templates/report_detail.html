@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+{% block content %}
+<h3>Raporti #{{ response.id }}</h3>
+<article>
+  <b>Market:</b> {{ response.market_name }} — <b>Menaxher:</b> {{ response.manager_name }} — <b>Auditor:</b> {{ response.auditor_name }}<br>
+  <small>Fillimi: {{ response.started_at|dt }} • Fundi: {{ response.finished_at|dt }} • <b>Kohëzgjatja:</b> {{ response.started_at|duration(response.finished_at) }}</small>
+</article>
+
+{% for c, answers in cats %}
+  <article>
+    <header><b>{{ c.name }}</b></header>
+    {% for a in answers %}
+      <div class="card question">
+        <div style="flex:1">
+          <div><small class="muted">Pyetja #{{ a.question_id }}</small></div>
+          {% if a.comment %}<div><b>Auditori:</b> {{ a.comment }}</div>{% endif %}
+          {% if a.manager_reply %}<div><b>Menaxheri:</b> {{ a.manager_reply }}</div>{% endif %}
+          {% if not a.comment and not a.manager_reply %}<div class="muted">Pa komente.</div>{% endif %}
+        </div>
+        <div><span class="badge">{{ '%.1f'|format(a.score) }}</span></div>
+      </div>
+    {% endfor %}
+  </article>
+{% endfor %}
+
+<article>
+  <h5>Materiale të seksionit</h5>
+  {% for c, _ in cats %}
+    <details>
+      <summary><b>{{ c.name }}</b></summary>
+      {% set notes = SectionNote.query.filter_by(response_id=response.id, category_id=c.id).all() %}
+      {% for n in notes %}<p><b>Vërejtje/Arsyetim:</b> {{ n.comment }}</p>{% endfor %}
+      {% set files = Upload.query.filter_by(response_id=response.id, category_id=c.id).all() %}
+      {% for f in files %}
+        {% if f.kind == 'image' %}
+          <img src="{{ f.url_path }}" alt="" style="max-height:140px; border-radius:8px; margin:4px; border:1px solid #eaeef6"/>
+        {% else %}
+          <p><a href="{{ f.url_path }}" target="_blank">🎬 Video</a></p>
+        {% endif %}
+      {% endfor %}
+      {% if not files and not notes %}<p class="muted">Pa materiale.</p>{% endif %}
+    </details>
+  {% endfor %}
+</article>
+{% endblock %}

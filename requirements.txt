@@ -1,0 +1,4 @@
+﻿Flask
+SQLAlchemy
+xhtml2pdf
+Pillow

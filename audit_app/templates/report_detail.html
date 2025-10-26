@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% block content %}
+<h3>Raporti #{{ response.id }}</h3>
+<article>
+  <b>Market:</b> {{ response.market_name }} — <b>Menaxher:</b> {{ response.manager_name }} — <b>Auditor:</b> {{ response.auditor_name }}<br>
+  <small>Fillimi: {{ response.started_at|dt }} • Fundi: {{ response.finished_at|dt }} • <b>Kohëzgjatja:</b> {{ response.started_at|duration(response.finished_at) }}</small>
+</article>
+
+{% for c, answers in cats %}
+  <article>
+    <header><b>{{ c.name }}</b></header>
+    {% for a in answers %}
+      <div class="card question">
+        <div style="flex:1">
+          <div><small class="muted">Pyetja #{{ a.question_id }}</small></div>
+          {% if a.comment %}<div><b>Auditori:</b> {{ a.comment }}</div>{% endif %}
+          {% if a.manager_reply %}<div><b>Menaxheri:</b> {{ a.manager_reply }}</div>{% endif %}
+          {% if not a.comment and not a.manager_reply %}<div class="muted">Pa komente.</div>{% endif %}
+        </div>
+        <div><span class="badge">{{ '%.1f'|format(a.score) }}</span></div>
+      </div>
+    {% endfor %}
+  </article>
+{% endfor %}
+{% endblock %}

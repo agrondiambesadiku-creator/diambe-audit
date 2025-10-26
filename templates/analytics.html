@@ -1,0 +1,86 @@
+{% extends "layout.html" %}
+{% block content %}
+<h3>Analitika</h3>
+{% if not response %}
+  <p class="muted">S'ka raporte të dorëzuara ende.</p>
+{% else %}
+  <article>
+    <b>Market:</b> {{ response.market_name }} — <b>Auditor:</b> {{ response.auditor_name }}
+    <br><small>Fillimi: {{ response.started_at|dt }} • Fundi: {{ response.finished_at|dt }} • <b>Kohëzgjatja:</b> {{ response.started_at|duration(response.finished_at) }}</small>
+  </article>
+
+  <article>
+    <canvas id="catChart" height="220"></canvas>
+    <div id="cssChart" class="css-chart hidden"></div>
+  </article>
+
+  <script>
+    const labels = {{ cat_scores | map(attribute='name') | list | tojson }};
+    const values = {{ cat_scores | map(attribute='pct') | list | tojson }};
+
+    if (window.Chart) {
+      const data = { labels: labels, datasets: [{ label: 'Rezultati (%)', data: values }] };
+      new Chart(document.getElementById('catChart'), { type: 'bar', data, options: {scales:{y:{beginAtZero:true, max:100}}} });
+    } else {
+      const wrap = document.getElementById('cssChart');
+      wrap.classList.remove('hidden');
+      const canvasEl = document.getElementById('catChart');
+      canvasEl.style.display = 'none';
+      labels.forEach((name, i) => {
+        const row = document.createElement('div');
+        row.style.margin = '6px 0';
+        const lab = document.createElement('div');
+        lab.textContent = name + ' — ' + values[i] + '%';
+        lab.style.fontSize = '0.9rem';
+        const bar = document.createElement('div');
+        bar.style.height = '10px'; bar.style.background = '#eef2ff'; bar.style.borderRadius = '6px';
+        const fill = document.createElement('div');
+        fill.style.height = '100%'; fill.style.width = Math.max(0, Math.min(100, values[i])) + '%';
+        fill.style.borderRadius = '6px'; fill.style.background = '#4c6fff';
+        bar.appendChild(fill);
+        row.appendChild(lab);
+        row.appendChild(bar);
+        wrap.appendChild(row);
+      });
+    }
+  </script>
+
+  <details>
+    <summary>Rekomandime automatike</summary>
+    <ul>
+      {% for c in survey.categories %}
+        {% set qids = c.questions | map(attribute='id') | list %}
+        {% set answers = response.answers | selectattr('question_id', 'in', qids) | list %}
+        {% set weight = c.questions | map(attribute='weight') | sum %}
+        {% set score = answers | map(attribute='score') | sum %}
+        {% set pct = (score / weight * 100) if weight else 0 %}
+        {% if pct < 75 %}
+          <li><b>{{ c.name }}</b>: Përmirësoni performancën — rezultati {{ '%.1f' % pct }}%. Sugjerohet rishikim i procedurave dhe trajnimi.</li>
+        {% else %}
+          <li><b>{{ c.name }}</b>: Në rregull ({{ '%.1f' % pct }}%). Vazhdoni me standardet aktuale.</li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </details>
+
+  <article>
+    <h5>Materiale sipas seksioneve</h5>
+    {% for c in survey.categories %}
+      <details>
+        <summary><b>{{ c.name }}</b></summary>
+        {% set notes = SectionNote.query.filter_by(response_id=response.id, category_id=c.id).all() %}
+        {% for n in notes %}<p><b>Vërejtje/Arsyetim:</b> {{ n.comment }}</p>{% endfor %}
+        {% set files = Upload.query.filter_by(response_id=response.id, category_id=c.id).all() %}
+        {% for f in files %}
+          {% if f.kind == 'image' %}
+            <img src="{{ f.url_path }}" alt="" style="max-height:120px; border-radius:8px; margin:4px; border:1px solid #eaeef6"/>
+          {% else %}
+            <p><a href="{{ f.url_path }}" target="_blank">🎬 Shiko videon e seksionit</a></p>
+          {% endif %}
+        {% endfor %}
+        {% if not files and not notes %}<p class="muted">Pa materiale për këtë seksion.</p>{% endif %}
+      </details>
+    {% endfor %}
+  </article>
+{% endif %}
+{% endblock %}

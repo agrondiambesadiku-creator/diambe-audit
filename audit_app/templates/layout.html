@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="sq">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ survey.title if survey else 'Audit' }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body class="container">
+    <header class="flex items-center justify-between">
+      <h2 style="margin: 1rem 0;">DIAMBE / <span class="badge">Audit</span></h2>
+      <nav>
+        <ul>
+          <li><a href="{{ url_for('home') }}">Fillimi</a></li>
+          <li><a href="{{ url_for('builder') }}">Parametra</a></li>
+          {% if survey %}<li><a href="{{ url_for('form_view', survey_id=survey.id) }}">Formulari</a></li>
+          <li><a href="{{ url_for('analytics', survey_id=survey.id) }}">Analitika</a></li>
+          <li><a href="{{ url_for('reports') }}">Raportet</a></li>{% endif %}
+        </ul>
+      </nav>
+    </header>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div>
+        {% for category, message in messages %}
+          <article class="alert {{ category }}">{{ message }}</article>
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    <main id="builder">
+      {% block content %}{% endblock %}
+    </main>
+    <footer style="margin:2rem 0; opacity:.7">© 2025 DIAMBE — Audit</footer>
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+  </body>
+</html>

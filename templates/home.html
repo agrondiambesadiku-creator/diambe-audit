@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+{% block content %}
+  <section>
+    <h3>Mirë se erdhët</h3>
+    <p>Krijo ose redakto pyetësorin te <b>Parametra</b>, dërgo linkun e <b>Formularit</b> auditorit për ta plotësuar dhe shiko rezultatet te <b>Analitika</b>.</p>
+    {% if survey %}
+      <details>
+        <summary>Linku publik i formularit</summary>
+        <code style="user-select:all">{{ request.url_root.rstrip('/') }}{{ url_for('form_view', survey_id=survey.id) }}</code>
+      </details>
+    {% else %}
+      <p>Nuk ka asnjë pyetësor ende.</p>
+    {% endif %}
+  </section>
+{% endblock %}

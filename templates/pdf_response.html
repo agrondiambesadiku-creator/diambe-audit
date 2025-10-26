@@ -1,0 +1,42 @@
+﻿<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+body{ font-family: DejaVu Sans, Arial, Helvetica; font-size:12px; color:#111 }
+h1{ font-size:18px; margin:0 0 8px 0 }
+h2{ font-size:14px; margin:14px 0 6px 0 }
+.table{ width:100%; border-collapse:collapse; margin-top:4px }
+.table th,.table td{ border:1px solid #ddd; padding:6px; vertical-align:top }
+.small{ color:#666; font-size:11px }
+</style>
+</head>
+<body>
+<h1>Raporti i auditimit</h1>
+<div class="small">Data: {{ meta.date }} — Fillimi: {{ meta.start }} — Dërgimi: {{ meta.end }}</div>
+<div class="small">Market: {{ meta.market }} — Menaxher: {{ meta.manager }} — Auditor: {{ meta.auditor }}</div>
+
+{% for sec in data %}
+<h2>{{ loop.index }}. {{ sec.name }}</h2>
+<table class="table">
+<thead><tr><th>#</th><th>Pyetja</th><th>Përgjigja</th><th>Koment</th><th>Përgjigja MR</th></tr></thead>
+<tbody>
+{% for row in sec.items %}
+<tr>
+  <td>{{ loop.index }}</td>
+  <td>{{ row.q }}</td>
+  <td>{{ row.a }}</td>
+  <td>{{ row.c }}</td>
+  <td>{{ row.mr }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% endfor %}
+
+{% if signature_path %}
+<h2>Nënshkrimi elektronik</h2>
+<img src="{{ signature_path }}" style="height:120px">
+{% endif %}
+</body>
+</html>
